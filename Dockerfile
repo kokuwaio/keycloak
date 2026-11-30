@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
 FROM build AS java
 SHELL ["/bin/bash", "-u", "-e", "-o", "pipefail", "-c"]
 ARG TARGETARCH
-ARG JAVA_VERSION=jdk-17.0.8+7
+ARG JAVA_VERSION=jdk-25.0.5.1+2
 # hadolint ignore=SC3010,SC3060
 RUN --mount=type=cache,target=/build,sharing=private \
 	--mount=type=cache,target=/root \
@@ -25,14 +25,14 @@ RUN --mount=type=cache,target=/build,sharing=private \
 	[[ -z ${ARCH:-} ]] && echo "Unknown arch: $TARGETARCH" && exit 1; \
 	JAVA_VERSION=${JAVA_VERSION/jdk-/} && \
 	wget --quiet --no-hsts --no-clobber \
-		"https://github.com/adoptium/temurin17-binaries/releases/download/jdk-${JAVA_VERSION/+/%2B}/OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz" \
-		"https://github.com/adoptium/temurin17-binaries/releases/download/jdk-${JAVA_VERSION/+/%2B}/OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sha256.txt" \
-		"https://github.com/adoptium/temurin17-binaries/releases/download/jdk-${JAVA_VERSION/+/%2B}/OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sig" && \
-	sha256sum --quiet --check --strict "OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sha256.txt" && \
+		"https://github.com/adoptium/temurin25-binaries/releases/download/jdk-${JAVA_VERSION/+/%2B}/OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz" \
+		"https://github.com/adoptium/temurin25-binaries/releases/download/jdk-${JAVA_VERSION/+/%2B}/OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sha256.txt" \
+		"https://github.com/adoptium/temurin25-binaries/releases/download/jdk-${JAVA_VERSION/+/%2B}/OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sig" && \
+	sha256sum --quiet --check --strict "OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sha256.txt" && \
 	gpg --keyserver keyserver.ubuntu.com --recv-keys 3B04D753C9050D9A5D343F39843C48A565F8F04B && \
-	gpg --verify "OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sig" "OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz" && \
+	gpg --verify "OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz.sig" "OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz" && \
 	mkdir /opt/java && \
-	tar --extract --file="OpenJDK17U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz" --directory=/opt/java --strip-components=1 --exclude=NOTICE --exclude=legal --exclude=man --exclude=release
+	tar --extract --file="OpenJDK25U-jre_${ARCH}_linux_hotspot_${JAVA_VERSION/+/_}.tar.gz" --directory=/opt/java --strip-components=1 --exclude=NOTICE --exclude=legal --exclude=man --exclude=release
 
 FROM build AS keycloak
 RUN --mount=type=cache,target=/build,sharing=private \
@@ -95,7 +95,7 @@ USER 1000:1000
 ## Temurin
 ##
 
-FROM docker.io/library/eclipse-temurin:17.0.15_6-jre@sha256:e46d19ca8758322d37a4f26150d63e5038b5974ea999667bf698a92449cbb108 AS temurin
+FROM docker.io/library/eclipse-temurin:25.0.5.1_2-jre@sha256:4ed132f6832e9804b123e89a849a7b4502756ae64a4ee08ebab939d9d5d0a9fa AS temurin
 COPY --link --from=keycloak-runtime /opt/keycloak /opt/keycloak
 ENV \
   KC_DB=postgres \
@@ -115,7 +115,7 @@ USER 1000:1000
 ## Distroless
 ##
 
-FROM gcr.io/distroless/java17:nonroot@sha256:cbbf140705ea2bd2157840d713ba54fe3435e84223aa450c6a8c2fec69fd8409 AS distroless
+FROM gcr.io/distroless/java25:nonroot@sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde AS distroless
 COPY --link --from=keycloak-runtime /opt/keycloak /opt/keycloak
 ENV \
   KC_DB=postgres \

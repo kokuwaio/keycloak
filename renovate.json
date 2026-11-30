@@ -15,9 +15,10 @@
 		{
 			"customType": "regex",
 			"managerFilePatterns": ["Dockerfile"],
-			"matchStrings": ["JAVA_VERSION=(?<currentValue>.*)"],
+			"matchStrings": ["ARG JAVA_VERSION=(?<currentValue>.*)"],
 			"datasourceTemplate": "github-releases",
-			"packageNameTemplate": "adoptium/temurin17-binaries"
+			"packageNameTemplate": "adoptium/temurin25-binaries",
+			"versioningTemplate": "regex:^jdk-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(\\.(?<build>\\d+))?\\+(?<revision>\\d+)$"
 		},{
 			"customType": "regex",
 			"managerFilePatterns": ["Dockerfile", ".woodpecker/deploy.yaml"],

@@ -95,7 +95,7 @@ USER 1000:1000
 ## Temurin
 ##
 
-FROM docker.io/library/eclipse-temurin:25.0.5.1_2-jre@sha256:9d77fb5aea608a432ba5d27f56955e785b8f7f2f646672f702d1c662d4de556c AS temurin
+FROM docker.io/library/eclipse-temurin:25.0.5.1_2-jre@sha256:dfc3c9a1ed9f76349636383b3d207457dbf79738a392d6318a02a4f893931658 AS temurin
 COPY --link --from=keycloak-runtime /opt/keycloak /opt/keycloak
 ENV \
   KC_DB=postgres \
